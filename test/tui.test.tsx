@@ -6,6 +6,7 @@ import path from "node:path"
 import type { Context, DialogSelectOptions, KeymapLayer } from "@opencode/plugin/tui/context"
 import { RGBA, type CliRenderer } from "@opentui/core"
 import { testRender, useRenderer } from "@opentui/solid"
+import { createStore, produce } from "solid-js/store"
 import { createUI } from "../src/tui"
 import { Store } from "../src/store"
 
@@ -55,6 +56,12 @@ async function setup() {
       theme: fakeTheme(),
       client: { rpc: () => rpc },
       data: { session: { root: (id: string) => id, family: () => [] } },
+      storage: {
+        store: <T extends object>(_: string, options: { initial: T }) => {
+          const [state, setState] = createStore(options.initial)
+          return [state, async (mutation: (draft: T) => void) => setState(produce(mutation))]
+        },
+      },
       ui: {
         toast: { show: (options: { message: string }) => toasts.push(options.message) },
         router: { current: () => ({ type: "session", sessionID: "ses_a" }) },
@@ -112,6 +119,20 @@ test("the sidebar lists pins newest first and a click opens the URL", async () =
 
   await t.clickText("Fix login")
   expect(t.opened).toEqual(["https://github.com/acme/web/pull/482"])
+  t.renderer.destroy()
+})
+
+test("a click on the Links header hides the links and a second click shows them", async () => {
+  const t = await setup()
+  await t.clickText("Links")
+  const collapsed = t.captureCharFrame()
+  expect(collapsed).toContain("▶ Links")
+  expect(collapsed).not.toContain("Fix login")
+  expect(t.selects).toEqual([])
+
+  await t.clickText("Links")
+  expect(t.captureCharFrame()).toContain("▼ Links")
+  expect(t.captureCharFrame()).toContain("Fix login")
   t.renderer.destroy()
 })
 

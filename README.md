@@ -23,7 +23,8 @@ The demo shows the agent pinning a pull request, unpinning a link with its `✕`
 - **The agent pins links** with the `links_pin` tool: pull requests it opens, issues it works on, deployments. It
   can also list (`links_list`) and remove (`links_unpin`) them. Pinning a URL twice keeps one link and updates its
   title.
-- **A `Links` section in the sidebar**, newest first. A click opens the link in your default browser.
+- **A `Links` section in the sidebar**, newest first. A click opens the link in your default browser. A click on the `Links`
+  header hides the list and a second click shows it again; the choice is kept across sessions and restarts.
 - **Short references** for known services, so a row reads `#482 Fix login redirect` instead of a long URL:
 
   | Service | URL | Shown as |
@@ -84,7 +85,7 @@ opencode plugin remove github:igorovh/opencode-pinned-links#v0.0.1
 | Sidebar | click | Open the link in the browser |
 | Sidebar | `✕` on hover, middle click | Unpin the link |
 | Sidebar | right-click | Open, copy the URL, rename or unpin |
-| Sidebar | click `Links` | Same as `/links` |
+| Sidebar | click `Links` | Hide or show the links |
 | Prompt | `/links` | List the session's links |
 | `/links` | `Enter` / `ctrl+o` / `ctrl+d` | Link menu / open / unpin |
 | Prompt | `/pin <url> [title]` | Pin a link; without a URL it asks for one |
