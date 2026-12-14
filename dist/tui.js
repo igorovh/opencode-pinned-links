@@ -171,6 +171,11 @@ function createUI(context, open = openUrl) {
   const api = context.client.rpc(LinksRpc);
   const theme = () => context.theme;
   const [version, setVersion] = createSignal(0);
+  const [view, updateView] = context.storage.store("view", {
+    initial: {
+      open: true
+    }
+  });
   const toast = (message, variant = "info") => context.ui.toast.show({
     title: "Links",
     message,
@@ -442,12 +447,15 @@ function createUI(context, open = openUrl) {
     })).links, []);
     const [width, setWidth] = createSignal(30);
     const list = () => void openList(props.sessionID).catch(fail);
+    const toggle = () => void updateView((draft) => {
+      draft.open = !draft.open;
+    }).catch(fail);
     return _$createComponent(Show, {
       get when() {
         return links().length > 0;
       },
       get children() {
-        var _el$7 = _$createElement("box"), _el$8 = _$createElement("box"), _el$9 = _$createElement("text"), _el$0 = _$createElement("b"), _el$10 = _$createElement("box"), _el$11 = _$createElement("text");
+        var _el$7 = _$createElement("box"), _el$8 = _$createElement("box"), _el$9 = _$createElement("text"), _el$0 = _$createElement("text"), _el$1 = _$createElement("b"), _el$11 = _$createElement("box"), _el$12 = _$createElement("text");
         _$insertNode(_el$7, _el$8);
         _$setProp(_el$7, "flexDirection", "column");
         _$setProp(_el$7, "flexShrink", 0);
@@ -455,49 +463,64 @@ function createUI(context, open = openUrl) {
           setWidth(this.width);
         });
         _$insertNode(_el$8, _el$9);
-        _$insertNode(_el$8, _el$10);
+        _$insertNode(_el$8, _el$0);
         _$insertNode(_el$8, _el$11);
+        _$insertNode(_el$8, _el$12);
         _$setProp(_el$8, "flexDirection", "row");
+        _$setProp(_el$8, "gap", 1);
         _$setProp(_el$8, "flexShrink", 0);
-        _$setProp(_el$8, "onMouseUp", list);
-        _$insertNode(_el$9, _el$0);
-        _$insertNode(_el$0, _$createTextNode(`Links`));
-        _$setProp(_el$10, "flexGrow", 1);
-        _$insert(_el$11, () => String(links().length));
-        _$insert(_el$7, _$createComponent(For, {
-          get each() {
-            return links().slice(0, MAX_SIDEBAR_ITEMS);
+        _$setProp(_el$8, "onMouseUp", toggle);
+        _$setProp(_el$9, "selectable", false);
+        _$insert(_el$9, () => view.open ? "\u25BC" : "\u25B6");
+        _$insertNode(_el$0, _el$1);
+        _$setProp(_el$0, "selectable", false);
+        _$insertNode(_el$1, _$createTextNode(`Links`));
+        _$setProp(_el$11, "flexGrow", 1);
+        _$setProp(_el$12, "selectable", false);
+        _$insert(_el$12, () => String(links().length));
+        _$insert(_el$7, _$createComponent(Show, {
+          get when() {
+            return view.open;
           },
-          children: (link) => _$createComponent(LinkRow, {
-            link,
-            get width() {
-              return width();
-            }
-          })
+          get children() {
+            return _$createComponent(For, {
+              get each() {
+                return links().slice(0, MAX_SIDEBAR_ITEMS);
+              },
+              children: (link) => _$createComponent(LinkRow, {
+                link,
+                get width() {
+                  return width();
+                }
+              })
+            });
+          }
         }), null);
         _$insert(_el$7, _$createComponent(Show, {
           get when() {
-            return links().length > MAX_SIDEBAR_ITEMS;
+            return _$memo(() => !!view.open)() && links().length > MAX_SIDEBAR_ITEMS;
           },
           get children() {
-            var _el$12 = _$createElement("box"), _el$13 = _$createElement("text");
-            _$insertNode(_el$12, _el$13);
-            _$setProp(_el$12, "height", 1);
-            _$setProp(_el$12, "flexShrink", 0);
-            _$setProp(_el$12, "onMouseUp", list);
-            _$insert(_el$13, () => `\u2026 ${links().length - MAX_SIDEBAR_ITEMS} more (/links)`);
-            _$effect((_$p) => _$setProp(_el$13, "fg", theme().text.muted, _$p));
-            return _el$12;
+            var _el$13 = _$createElement("box"), _el$14 = _$createElement("text");
+            _$insertNode(_el$13, _el$14);
+            _$setProp(_el$13, "height", 1);
+            _$setProp(_el$13, "flexShrink", 0);
+            _$setProp(_el$13, "onMouseUp", list);
+            _$insert(_el$14, () => `\u2026 ${links().length - MAX_SIDEBAR_ITEMS} more (/links)`);
+            _$effect((_$p) => _$setProp(_el$14, "fg", theme().text.muted, _$p));
+            return _el$13;
           }
         }), null);
         _$effect((_p$) => {
-          var _v$5 = theme().text.base, _v$6 = theme().text.muted;
+          var _v$5 = theme().text.base, _v$6 = theme().text.base, _v$7 = theme().text.muted;
           _v$5 !== _p$.e && (_p$.e = _$setProp(_el$9, "fg", _v$5, _p$.e));
-          _v$6 !== _p$.t && (_p$.t = _$setProp(_el$11, "fg", _v$6, _p$.t));
+          _v$6 !== _p$.t && (_p$.t = _$setProp(_el$0, "fg", _v$6, _p$.t));
+          _v$7 !== _p$.a && (_p$.a = _$setProp(_el$12, "fg", _v$7, _p$.a));
           return _p$;
         }, {
           e: undefined,
-          t: undefined
+          t: undefined,
+          a: undefined
         });
         return _el$7;
       }

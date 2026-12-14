@@ -53,6 +53,8 @@ export function createUI(context: Context, open = openUrl) {
   const api = context.client.rpc(LinksRpc)
   const theme = () => context.theme
   const [version, setVersion] = createSignal(0)
+  // Durable, so a collapsed list stays collapsed across sessions and TUI restarts.
+  const [view, updateView] = context.storage.store("view", { initial: { open: true } })
 
   const toast = (message: string, variant: "info" | "success" | "warning" | "error" = "info") =>
     context.ui.toast.show({ title: "Links", message, variant })
@@ -263,6 +265,10 @@ export function createUI(context: Context, open = openUrl) {
     )
     const [width, setWidth] = createSignal(30)
     const list = () => void openList(props.sessionID).catch(fail)
+    const toggle = () =>
+      void updateView((draft) => {
+        draft.open = !draft.open
+      }).catch(fail)
     return (
       <Show when={links().length > 0}>
         <box
@@ -272,15 +278,18 @@ export function createUI(context: Context, open = openUrl) {
             setWidth(this.width)
           }}
         >
-          <box flexDirection="row" flexShrink={0} onMouseUp={list}>
-            <text fg={theme().text.base}>
+          <box flexDirection="row" gap={1} flexShrink={0} onMouseUp={toggle}>
+            <text selectable={false} fg={theme().text.base}>{view.open ? "▼" : "▶"}</text>
+            <text selectable={false} fg={theme().text.base}>
               <b>Links</b>
             </text>
             <box flexGrow={1} />
-            <text fg={theme().text.muted}>{String(links().length)}</text>
+            <text selectable={false} fg={theme().text.muted}>{String(links().length)}</text>
           </box>
-          <For each={links().slice(0, MAX_SIDEBAR_ITEMS)}>{(link) => <LinkRow link={link} width={width()} />}</For>
-          <Show when={links().length > MAX_SIDEBAR_ITEMS}>
+          <Show when={view.open}>
+            <For each={links().slice(0, MAX_SIDEBAR_ITEMS)}>{(link) => <LinkRow link={link} width={width()} />}</For>
+          </Show>
+          <Show when={view.open && links().length > MAX_SIDEBAR_ITEMS}>
             <box height={1} flexShrink={0} onMouseUp={list}>
               <text fg={theme().text.muted}>{`… ${links().length - MAX_SIDEBAR_ITEMS} more (/links)`}</text>
             </box>
