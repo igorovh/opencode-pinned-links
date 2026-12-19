@@ -243,7 +243,7 @@ function line(link) {
   const info = describe(link.url);
   return `- ${link.id}: ${info.provider === "web" ? "" : info.ref + " "}${displayTitle(link)} <${link.url}>`;
 }
-var src_default = Plugin.define({
+var index_default = Plugin.define({
   id: "pinned-links",
   async setup(ctx) {
     const store = new Store(resolveRoot(ctx.options.dir));
@@ -363,5 +363,5 @@ ${removed.map(line).join(`
   }
 });
 export {
-  src_default as default
+  index_default as default
 };
