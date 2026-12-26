@@ -56,7 +56,7 @@ Install a release from GitHub with the OpenCode CLI. Pin the tag: a pinned insta
 when a newer release exists.
 
 ```sh
-opencode plugin add github:igorovh/opencode-pinned-links#v0.1.0
+opencode plugin add github:igorovh/opencode-pinned-links#v0.1.1
 ```
 
 This adds the plugin to the global `plugins` array in `~/.config/opencode/opencode.jsonc`. The plugin has a server
@@ -68,14 +68,14 @@ You can also add the entry yourself:
 ```jsonc
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugins": ["github:igorovh/opencode-pinned-links#v0.1.0"]
+  "plugins": ["github:igorovh/opencode-pinned-links#v0.1.1"]
 }
 ```
 
 To remove the plugin:
 
 ```sh
-opencode plugin remove github:igorovh/opencode-pinned-links#v0.1.0
+opencode plugin remove github:igorovh/opencode-pinned-links#v0.1.1
 ```
 
 ## Keys and commands
@@ -101,7 +101,7 @@ Options go on the plugin entry in `opencode.jsonc`:
 {
   "plugins": [
     {
-      "package": "github:igorovh/opencode-pinned-links#v0.1.0",
+      "package": "github:igorovh/opencode-pinned-links#v0.1.1",
       "options": { "remind": false }
     }
   ]
